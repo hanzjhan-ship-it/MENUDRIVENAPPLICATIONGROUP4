@@ -1,0 +1,227 @@
+package ICT1N1;
+
+import java.util.Scanner;
+
+public class ICT1N1 {
+    public static void main(String[] args) throws InterruptedException {
+        // NOTE: sc object is initialized once and passed to all functions
+        Scanner sc = new Scanner(System.in);
+
+        // --- BIG CALCULATOR LOADING SCREEN ---
+        String calculatorTitle =
+                "\n\n" +
+                "  ██████╗ █████╗ ██╗      ██████╗██╗   ██╗██╗      █████╗ ████████╗ ██████╗ ██████╗ \n" +
+                " ██╔════╝██╔══██╗██║     ██╔════╝██║   ██║██║     ██╔══██╗╚══██╔══╝██╔═══██╗██╔══██╗\n" +
+                " ██║     ███████║██║     ██║     ██║   ██║██║     ███████║   ██║   ██║   ██║██████╔╝\n" +
+                " ██║     ██╔══██║██║     ██║     ██║   ██║██║     ██╔══██║   ██║   ██║   ██║██╔══██╗\n" +
+                " ╚██████╗██║  ██║███████╗╚██████╗╚██████╔╝███████╗██║  ██║   ██║   ╚██████╔╝██║  ██║\n" +
+                "  ╚═════╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝\n\n";
+
+        System.out.println(calculatorTitle);
+        System.out.print("Loading");
+
+        // --- LOADING ANIMATION ---
+        for (int i = 0; i < 10; i++) {
+            System.out.print(".");
+            Thread.sleep(300);
+        }
+
+        // Clear screen (might not work in all terminals)
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+
+        // --- WELCOME SCREEN ---
+        String welcome =
+                "\n\n" +
+                " ██╗    ██╗███████╗██╗      ██████╗ ██████╗ ███╗   ███╗███████╗\n" +
+                " ██║    ██║██╔════╝██║     ██╔════╝██╔═══██╗████╗ ████║██╔════╝\n" +
+                " ██║ █╗ ██║█████╗  ██║     ██║     ██║   ██║██╔████╔██║█████╗  \n" +
+                " ██║███╗██║██╔══╝  ██║     ██║     ██║   ██║██║╚██╔╝██║██╔══╝  \n" +
+                " ╚███╔███╔╝███████╗███████╗╚██████╗╚██████╔╝██║ ╚═╝ ██║███████╗\n" +
+                "  ╚══╝╚══╝ ╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝╚══════╝\n";
+
+        System.out.println(welcome);
+        Thread.sleep(1000);
+
+        int choice;
+
+        // --- MAIN MENU LOOP ---
+        do {
+            System.out.println("\n============================");
+            System.out.println("         MAIN MENU          ");
+            System.out.println("============================");
+            System.out.println("[1] Start Calculator");
+            System.out.println("[2] Conversion (cm, mm, m)");
+            System.out.println("[3] About Us");
+            System.out.println("[4] Exit");
+            System.out.print("Enter choice: ");
+
+            // Improved input handling to prevent crashing if user enters non-number (Fix #2 from previous analysis)
+            if (sc.hasNextInt()) {
+                choice = sc.nextInt();
+            } else {
+                System.out.println("\nInvalid input. Please enter a number (1-4).");
+                sc.next(); // consume the invalid token
+                choice = 0; // set to an invalid choice to force loop continuation
+            }
+            sc.nextLine(); // consume the newline character
+
+            switch (choice) {
+                case 1:
+                    calculator(sc);
+                    break;
+                case 2:
+                    conversion(sc);
+                    break;
+                case 3:
+                    aboutUs(sc); // *UPDATED to pass Scanner object*
+                    break;
+                case 4:
+                    thankYou(sc); // *UPDATED to close Scanner*
+                    break;
+                default:
+                    if (choice != 0) // Only print this message if the number was invalid (e.g., 9)
+                        System.out.println("Invalid choice. Try again.");
+            }
+
+        } while (choice != 4);
+    }
+
+    // --- CALCULATOR FUNCTION ---
+    static void calculator(Scanner sc) {
+        System.out.println("\n--- SIMPLE CALCULATOR ---");
+        System.out.print("Enter first number: ");
+        // Note: Using nextLine and Double.parseDouble is safer, but keeping original for simplicity
+        double num1 = sc.nextDouble();
+        System.out.print("Enter operator (+, -, *, /): ");
+        char op = sc.next().charAt(0);
+        System.out.print("Enter second number: ");
+        double num2 = sc.nextDouble();
+
+        double result = 0;
+        boolean valid = true;
+
+        switch (op) {
+            case '+': result = num1 + num2; break;
+            case '-': result = num1 - num2; break;
+            case '*': result = num1 * num2; break;
+            case '/':
+                if (num2 != 0) result = num1 / num2;
+                else {
+                    System.out.println("Cannot divide by zero!");
+                    valid = false;
+                }
+                break;
+            default:
+                System.out.println("Invalid operator!");
+                valid = false;
+        }
+
+        if (valid)
+            System.out.println("Result: " + result);
+
+        System.out.println("\nPress Enter to return to menu...");
+        sc.nextLine(); // consume leftover newline
+        sc.nextLine(); // wait for Enter
+    }
+
+    // --- CONVERSION FUNCTION ---
+    static void conversion(Scanner sc) {
+        int choice;
+        do {
+            System.out.println("\n--- UNIT CONVERSION ---");
+            System.out.println("[1] mm → cm");
+            System.out.println("[2] cm → m");
+            System.out.println("[3] m → cm");
+            System.out.println("[4] cm → mm");
+            System.out.println("[5] m → mm");
+            System.out.println("[6] mm → m");
+            System.out.println("[7] Back to Main Menu");
+            System.out.print("Choose conversion: ");
+            
+            if (sc.hasNextInt()) {
+                choice = sc.nextInt();
+            } else {
+                System.out.println("\nInvalid input. Please enter a valid number (1-7).");
+                sc.next();
+                choice = 0;
+            }
+
+            sc.nextLine(); // Consume newline
+
+            double input, result;
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter millimeters: ");
+                    input = sc.nextDouble();
+                    result = input / 10;
+                    System.out.println("Result: " + result + " cm");
+                    break;
+                case 2:
+                    System.out.print("Enter centimeters: ");
+                    input = sc.nextDouble();
+                    result = input / 100;
+                    System.out.println("Result: " + result + " m");
+                    break;
+                case 3:
+                    System.out.print("Enter meters: ");
+                    input = sc.nextDouble();
+                    result = input * 100;
+                    System.out.println("Result: " + result + " cm");
+                    break;
+                case 4:
+                    System.out.print("Enter centimeters: ");
+                    input = sc.nextDouble();
+                    result = input * 10;
+                    System.out.println("Result: " + result + " mm");
+                    break;
+                case 5:
+                    System.out.print("Enter meters: ");
+                    input = sc.nextDouble();
+                    result = input * 1000;
+                    System.out.println("Result: " + result + " mm");
+                    break;
+                case 6:
+                    System.out.print("Enter millimeters: ");
+                    input = sc.nextDouble();
+                    result = input / 1000;
+                    System.out.println("Result: " + result + " m");
+                    break;
+                case 7:
+                    // Back to main menu
+                    break;
+                default:
+                    if (choice != 0) // Prevent double-printing the error message
+                        System.out.println("Invalid choice. Try again.");
+            }
+
+            if (choice >= 1 && choice <= 6) {
+                System.out.println("\nPress Enter to continue...");
+                sc.nextLine(); // consume leftover
+                sc.nextLine(); // wait for Enter
+            }
+
+        } while (choice != 7);
+    }
+
+    // --- ABOUT US FUNCTION ---
+    // *UPDATED: Added team member names and accepted Scanner as parameter*
+    static void aboutUs(Scanner sc) {
+        System.out.println("\n--- ABOUT US | ICT1N1 PROJECT TEAM ---");
+        System.out.println("This is a simple Calculator and Unit Conversion program.");
+        System.out.println("It supports basic arithmetic and conversions between mm, cm, and m.");
+        System.out.println("\n[TEAM MEMBERS]");
+        System.out.println(" • Chaz Tadeo: Leader, Editor, and Design");
+        System.out.println(" • Jason L. Cellona: Member, Code Error Fixer");
+        System.out.println(" • Kyle Tulip: Member, Calculator Module");
+        System.out.println("\nPress Enter to return to menu...");
+        sc.nextLine(); // wait for Enter
+    }
+
+    // --- THANK YOU FUNCTION ---
+    static void thankYou(Scanner sc) {
+        System.out.println("\nThank you for using the Big Calculator!");
+        System.out.println("Goodbye!");
+        sc.close(); // *BEST PRACTICE: Close the Scanner when exiting*
+    }
+}
